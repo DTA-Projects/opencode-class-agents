@@ -183,4 +183,8 @@ Built iteratively with opencode over a few evenings:
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Original software, including scripts, configuration, agent instructions and command templates, is licensed under [GNU GPLv3](LICENSE) (`GPL-3.0-only`).
+
+Original documentation, including this README, guides and diagrams, is licensed under [CC BY-SA 4.0](LICENSE-DOCS). Credit [DTA-Projects](https://github.com/DTA-Projects/opencode-class-agents), link to the license, indicate changes and share adaptations under the same or a compatible license.
+
+Third-party materials retain their own terms. Earlier versions distributed under the [MIT license](https://github.com/DTA-Projects/opencode-class-agents/blob/f6f165064ca67e64c2a9cfb46768186edbb97d1e/LICENSE) retain those terms.
