@@ -1,133 +1,101 @@
-# Setup
+# Set up a class agent
 
-Put the files in this repo into opencode's **global config directory** (`~/.config/opencode`) so every opencode session, on every machine, picks them up automatically — agents, commands, and the Canvas helper.
+[Back to the README](../README.md)
 
-## Automated install (one command)
+Install [Git](https://git-scm.com/downloads) and [Node.js 18 or later](https://nodejs.org/en/download). The Canvas helper uses Node's built-in `fetch`. You can [install OpenCode](https://opencode.ai/docs/installation/) now or let the installer offer to do it.
 
-Install the prerequisites below first, then run one command — the installer backs up any existing config, clones this template, re-inits it as a fresh git repo, scaffolds `canvas/.env` and `CONTEXT.md`, and prints your next steps.
+## Choose an installation method
 
-**Prerequisite installers** (install these first if you don't have them yet):
+OpenCode reads this configuration from `~/.config/opencode`. Changes here can affect every project. If you already have a setup you want to keep, back it up and compare the files before merging anything.
 
-- [Install git](https://git-scm.com/downloads) (Windows/macOS/Linux)
-- [Install Node.js 18+](https://nodejs.org/en/download) (the Canvas helper needs Node)
-- [Install opencode](https://opencode.ai/docs/installation/) (also offered by the installers below)
+### Installer
 
-Then run the one-liner for your OS:
+The installer moves an existing configuration to a timestamped backup, then creates a new local Git repository. It prepares `CONTEXT.md` and `canvas/.env`. You can leave the login blank and fill it in later.
 
-**Windows (PowerShell):**
+Download the [PowerShell script](../install.ps1) or [shell script](../install.sh) and review it. Run the appropriate command from the folder where you saved it.
+
+**Windows PowerShell**
+
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/DTA-Projects/opencode-class-agents/main/install.ps1 | iex"
+.\install.ps1
 ```
 
-**macOS / Linux:**
-```bash
-curl -fsSL https://raw.githubusercontent.com/DTA-Projects/opencode-class-agents/main/install.sh | bash
+**macOS or Linux**
+
+```sh
+bash install.sh
 ```
 
-The installer will:
-1. Install opencode itself first if it's missing (with your OK — or set `INSTALL_OPENCODE=1`).
-2. Back up an existing config to `~/.config/opencode.bak-<timestamp>` before replacing it.
-3. Ask for your Canvas base URL and (optionally) your session cookie.
-4. Verify the connection (`node canvas.mjs whoami`) when a cookie was pasted.
+For an alternate destination, use `-ConfigDir` in PowerShell or set `CONFIG_DIR` in the shell. `SKIP_PROMPTS=1` skips confirmation, including the prompt about moving an existing configuration. Leave it unset on your first run.
 
-Scripted / CI-friendly installs (no prompts): set `SKIP_PROMPTS=1`, and override the target with `CONFIG_DIR=/some/path` (Unix) or `-ConfigDir <path>` (Windows). Skip it and follow the manual steps below if you'd rather keep tight control.
+Continue with [Check your login](#check-your-login).
 
-## 1. Prerequisites
+### Manual installation
 
-- [Install opencode](https://opencode.ai/docs/installation/)
-- [Install Node.js 18+](https://nodejs.org/en/download) (the Canvas helper uses `fetch`, no dependencies)
-- [Install git](https://git-scm.com/downloads) (any platform), plus `gh` if you want to create the remote repos below
+Use this method with an empty or absent destination. If you already have a configuration, clone to a separate folder and compare the files first.
 
-## 2. Clone the config into place
+**Windows PowerShell**
 
-The global config directory must already be set up by opencode. Clone this repo (or your own fork) straight into it:
-
-Windows:
-```
-git clone https://github.com/<your-user>/opencode-class-agents "%USERPROFILE%\.config\opencode"
+```powershell
+git clone https://github.com/DTA-Projects/opencode-class-agents.git "$HOME/.config/opencode"
+Set-Location "$HOME/.config/opencode"
+Copy-Item CONTEXT.example.md CONTEXT.md
+Copy-Item canvas/.env.example canvas/.env
 ```
 
-macOS / Linux:
-```
-git clone https://github.com/<your-user>/opencode-class-agents "$HOME/.config/opencode"
-```
+**macOS or Linux**
 
-> The target directory must be empty. Do not clone into a nested `opencode/` folder.
->
-> Then create the auto-loaded session context:
-> ```
-> copy "%USERPROFILE%\.config\opencode\CONTEXT.example.md" "%USERPROFILE%\.config\opencode\CONTEXT.md"
-> ```
-> (`cp .../CONTEXT.example.md .../CONTEXT.md` on macOS/Linux). Edit it to match your setup — it is loaded into every session.
-
-## 3. Add your Canvas credentials
-
-Copy the template and fill it in:
-
-Windows:
-```
-copy "%USERPROFILE%\.config\opencode\canvas\.env.example" "%USERPROFILE%\.config\opencode\canvas\.env"
+```sh
+git clone https://github.com/DTA-Projects/opencode-class-agents.git "$HOME/.config/opencode"
+cd "$HOME/.config/opencode"
+cp CONTEXT.example.md CONTEXT.md
+cp canvas/.env.example canvas/.env
 ```
 
-macOS / Linux:
-```
-cp "$HOME/.config/opencode/canvas/.env.example" "$HOME/.config/opencode/canvas/.env"
-```
+This clone still points to the public template. Check the remote before using any sync command.
 
-Edit `canvas/.env` with your values. Follow the instructions in `canvas/.env.example` (or see [docs/credentials.md](credentials.md)). The short version:
+## Check your login
 
-- `CANVAS_API_BASE` — your school's Canvas origin, e.g. `https://school.instructure.com`
-- `CANVAS_COOKIE` — a full session cookie copied from your browser (tokens are often disabled by schools; the cookie always works)
+Follow [Canvas credentials](credentials.md) to fill in `canvas/.env` if needed. From the configuration directory, run
 
-Verify it:
-```
-cd %USERPROFILE%\.config\opencode\canvas
+```sh
+cd canvas
 node canvas.mjs whoami
-```
-
-You should see `Authenticated as <your name>`.
-
-## 4. Register your classes
-
-```
 node canvas.mjs courses
 ```
 
-That prints each course's id, code, and name. For each class you want an agent for:
+Check that you recognize the account and can find your course. Keep the numeric ID handy.
 
-1. Copy `agents/template.md` to `agents/<course>.md`.
-2. Fill in the `description` (when should opencode pick this agent?), `## What you do`, and its textbook path.
-3. Replace `<COURSE_ID>` in the Canvas commands with the id from `courses`.
+## Add a course
 
-Test it: restart opencode and ask `what's due this week?` — the agent should call the helper and answer from your real course.
+1. Open the configuration folder and copy `agents/template.md` to `agents/calculus.md`.
+2. Describe when to use this agent. For example, a calculus agent might explain a derivative one step at a time and cite the relevant textbook section.
+3. Replace each `<COURSE_ID>` in the copy. Test `node canvas.mjs assignments 12345` in the `canvas` directory with the actual ID.
+4. Put the textbook in `~/Documents/++Textbooks` or edit the path in both `opencode.jsonc` and the agent. Copy the book separately to each machine.
+5. Review the shared instructions in `CONTEXT.md`. Restart OpenCode and compare the agent's next assignment with the result from step 3.
 
-## 5. Point references at your textbooks
+## Sync between computers
 
-`opencode.jsonc` declares a `textbooks` reference at `~/Documents/++Textbooks`. Drop your textbook PDFs in that folder (any path works — just update `opencode.jsonc` and the agent files). If a file is over GitHub's 100 MB limit it can't be committed; copy it to each machine with Syncthing/USB/cloud instead, and keep the config referencing the path only.
+This step is optional. The PowerShell script checks both `~/.config/opencode` and `~/Documents/Study Materials`. It skips folders without a Git repository. A push runs `git add -A`, which stages new files, edits and deletions.
 
-## 6. Make the config sync across machines (recommended)
+**Keep `canvas/.env` local on every machine.** Before you use sync, run these checks in the configuration folder.
 
-This repo is intentionally **public and pristine** — a template. Your real config (with course ids, creeds, and your school URL) should live in a **private** repo you clone to every machine:
+```sh
+git remote -v
+git check-ignore -v canvas/.env
+git ls-files -- canvas/.env
+git status --short
+```
 
-1. Create an empty private repo, e.g. `opencode-config`.
-2. `git remote set-url origin <your-private-repo-url>` in `~/.config/opencode`.
-3. Commit your real `.env.example`-derived `.env`, agents with real course ids, and notes repo. Then `git push`.
+The ignore check should show a matching rule. The tracked-file check should print nothing. If either check fails, stop and fix the ignore rule or tracking first. If a credential was published, revoke it.
 
-Wait — never push `.env` (it's gitignored). See [Security](#security).
+Create an empty private remote. If there's no `origin`, use `git remote add origin PRIVATE_REPO_URL`. If the clone still points to the public template, use `git remote set-url origin PRIVATE_REPO_URL`. Substitute your private URL and verify it with `git remote -v`. Review the history and changes before the first push and set the upstream with `git push -u origin HEAD`. Check the notes repository separately.
 
-The `/sync` command runs `git-sync.ps1`, which does a safe `pull --rebase --autostash`, commits, and pushes TWO repos: the config and (optionally) a second repo of per-class notes at `~/Documents/Study Materials`. It uses `$HOME`-relative paths, so one script works on every machine no matter the username.
+| Command | Effect |
+| --- | --- |
+| `/sync pull` | Pull with rebase and autostash. Resolve conflicts before editing. |
+| `/sync push` | Stage changes, commit and push. |
+| `/sync` | Pull first, then commit and push. |
+| `/sync-here` | Work in the current repository instead of the two fixed folders. |
 
-- `/sync` — pull then push (safe default)
-- `/sync push` — commit + push only
-- `/sync pull` — fetch + rebase only
-- `/sync-here` — same thing, but for whatever git repo you're currently working in
-
-Run `/sync` at the start and end of any editing session. Only edit on one machine at a time — simultaneous pushes from two machines can conflict (the script will tell you, and you resolve manually).
-
-## Security
-
-- **NEVER commit `canvas/.env`** — it is a live session credential. It is gitignored in this repo; keep the ignore in your private repo too.
-- A Canvas session cookie expires when your browser login does (days/weeks). When `node canvas.mjs` starts failing with auth errors, copy a fresh one.
-- Do NOT point an always-on sync tool (Syncthing, OneDrive, Dropbox) at `~/.config/opencode` — it's a git checkout and can be corrupted.
-- Do NOT sync `~/.local/share/opencode` or `~/.local/state/opencode` between machines — machine-private sessions, history, and auth.
-- opencode loads config at startup — after editing agents, commands, or `opencode.jsonc`, restart opencode before testing.
+Finish syncing one machine before you edit on another. Keep live folder sync away from the Git checkout. Leave `~/.local/share/opencode` and `~/.local/state/opencode` on each machine because they can contain credentials and session history.

@@ -1,45 +1,24 @@
-# Getting your Canvas credentials
+# Connect the Canvas helper
 
-`canvas.mjs` needs two things from `.env`: your school's Canvas base URL, and either a session cookie or an API token.
+[Setup](SETUP.md) · [Helper commands](../README.md#canvas-helper)
 
-## The base URL
+Open `canvas/.env` in a local editor. If it's missing, copy `canvas/.env.example` first. Use the address you see after signing in, leaving off the course path.
 
-Whatever you see in the browser address bar when you're logged into Canvas, with no trailing slash and no path:
-
-```
+```dotenv
 CANVAS_API_BASE=https://school.instructure.com
 ```
 
-## Option A: session cookie (always works, prefer this)
+## Choose one credential
 
-Schools increasingly disable API tokens for students, but the browser session always works. Copy the `cookie:` request header straight out of DevTools:
+Use a method your school allows. Keep the value out of chat, screenshots and Git, including private repositories.
 
-1. Log into Canvas in your browser.
-2. Press `F12` to open DevTools → **Network** tab.
-3. Refresh the page.
-4. Click any request going to your Canvas domain.
-5. Under **Request Headers**, find the `cookie:` line and copy its **entire** value.
-6. Paste it after `CANVAS_COOKIE=` in `.env` — one line, no quotes.
+- **API token**. If your account offers **New Access Token** under **Account → Settings**, put the token in `CANVAS_API_TOKEN`.
+- **Browser session**. The Node helper expects the full Cookie header value in `CANVAS_COOKIE`. In the browser's Network panel, refresh Canvas and select a request to your own Canvas domain. Under Request Headers, copy the value of `Cookie` onto one line. Omit the field name and surrounding quotes. An ellipsis means the displayed value was cut short.
 
-Two gotchas that trip everyone up:
+The separate Python project `canvas-reader` asks for just one cookie. Its login prompt and this file use different formats.
 
-- DevTools **truncates** long cookie values with a `…` (ellipsis). If your value contains non-ASCII characters the script will refuse it with an explicit error. To get the untruncated value: right-click a request → **Copy** → **Copy as cURL**, then extract everything after `cookie:`.
-- The cookie expires when your browser session does. Treat refreshing it as routine maintenance; `canvas.mjs` prints a clear hint when it's stale.
+## Verify the account
 
-## Option B: API access token (if your school allows it)
+Run `node canvas.mjs whoami` from the `canvas` directory. Check the name and ID before running `node canvas.mjs courses`. If the session has expired, sign in again and update the local value.
 
-Canvas → Account → Settings → New Access Token. Paste into `.env` instead:
-
-```
-CANVAS_API_TOKEN=<token>
-```
-
-## Verifying
-
-From the `canvas` folder:
-
-```
-node canvas.mjs whoami
-```
-
-Success looks like: `Authenticated as Your Name (12345)`.
+[Continue with your first course](SETUP.md#add-a-course)
